@@ -36,7 +36,8 @@ action by the project owner.
 - [ ] `mvn -Prelease clean install` produces sources and javadoc jars
 - [ ] Bytecode still Java 8: `javap -verbose` on any class shows `major version: 52`
 - [ ] Grep the whole tree for machine paths, product names and personal data
-      (`E:\`, `C:\Users`, org names, internal hostnames) — the sources must be publishable as-is
+      (absolute developer-machine paths, personal accounts, internal hostnames) — the sources
+      must be publishable as-is
 - [ ] Re-check that `ADOPTED-ROSTER.md` still matches `roster.txt` after any class moves
 
 ## Versioning discipline going forward
