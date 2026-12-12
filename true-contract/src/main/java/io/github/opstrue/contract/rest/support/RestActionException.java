@@ -13,7 +13,7 @@ import java.lang.annotation.Target;
 
 /**
  * Declares one exception-to-REST-response mapping on a
- * {@link RestActionExceptionHandler} bean. Repeatable.
+ * a {@code RestActionExceptionHandler} bean. Repeatable.
  */
 @Documented
 @Target(ElementType.TYPE)
