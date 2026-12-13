@@ -20,8 +20,10 @@ against the admission rules in `ADOPTED-ROSTER.md`.
 - POMs declare their own dependency versions (`slf4j-api` 1.7.36, `spring-context` 5.3.39 as
   `<optional>`, `junit` 4.13.2 for tests) and inherit nothing from any product build, so a
   consumer never has to resolve a product reactor to build against these jars.
-- `scripts/gate.sh` — admission gate with a `--selftest` mode that injects a violation to prove
-  the checks report red.
+- `scripts/gate.sh` — admission gate with a `--selftest` mode that injects one violation at a
+  time and requires every check to go red on the violation it owns.
+- animal-sniffer `check` against the `java18` signature, bound to `verify`: `source/target 1.8`
+  alone lets a build on a newer JDK reference APIs that do not exist on Java 8.
 - Contract tests (19) pinning the behaviour other products rely on: backoff unit normalisation,
   the negative "do not retry" sentinel, sleep cap, pipeline/holder/multi-key semantics,
   UUID form, template substitution, regexp facade, and the enum code/name/display-text model.

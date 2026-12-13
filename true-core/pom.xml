@@ -11,7 +11,7 @@
   </parent>
 
   <artifactId>true-core</artifactId>
-  <name>${project.groupId}:${project.artifactId}</name>
+  <name>opstrue true-core</name>
   <description>JDK-level substrate: lifecycle, timing, concurrent, event, registry, struct, regexp, id, annotation, util.</description>
 
   <dependencies>

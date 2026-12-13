@@ -7,22 +7,20 @@
   <!--
     Family substrate for the XxxTrue operations/observability product line.
     Independent of every product: no product parent, no inherited dependencyManagement.
-    Admission rules and the accepted class roster live in ADOPTED-ROSTER.txt and are
+    Admission rules and the accepted class roster live in ADOPTED-ROSTER.md and are
     enforced by scripts/gate.sh.
   -->
   <groupId>io.github.opstrue</groupId>
   <artifactId>opstrue-substrate</artifactId>
   <version>0.2.0</version>
   <packaging>pom</packaging>
-  <name>${project.groupId}:${project.artifactId}</name>
+  <name>opstrue-substrate</name>
   <description>Shared, generation-neutral Java substrate consumed by sibling products.</description>
 
-  <!--
-    Central requires these five metadata blocks. The URLs below describe the INTENDED home and
-    are not live yet: the GitHub org must be registered before publishing.
-    Tracked in RELEASE-CHECKLIST.md; publishing is blocked until they resolve.
-  -->
-  <url>https://github.com/opstrue/substrate</url>
+  <!-- Central requires these metadata blocks. Publishing is still blocked on namespace
+       ownership (see RELEASE-CHECKLIST.md): io.github.opstrue can only be verified through
+       a GitHub account or organization named opstrue. -->
+  <url>https://github.com/ursusit/opstrue</url>
   <licenses>
     <license>
       <name>Apache License, Version 2.0</name>
@@ -31,9 +29,9 @@
     </license>
   </licenses>
   <scm>
-    <url>https://github.com/opstrue/substrate</url>
-    <connection>scm:git:https://github.com/opstrue/substrate.git</connection>
-    <developerConnection>scm:git:git@github.com:opstrue/substrate.git</developerConnection>
+    <url>https://github.com/ursusit/opstrue</url>
+    <connection>scm:git:https://github.com/ursusit/opstrue.git</connection>
+    <developerConnection>scm:git:git@github.com:ursusit/opstrue.git</developerConnection>
     <tag>opstrue-substrate-0.2.0</tag>
   </scm>
   <developers>
@@ -81,6 +79,33 @@
   </dependencyManagement>
 
   <build>
+    <plugins>
+      <!--
+        source/target 1.8 only sets the language level. This also rejects every API newer than
+        Java 8, so a build on a newer JDK still yields jars that run on Java 8.
+      -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>animal-sniffer-maven-plugin</artifactId>
+        <version>1.23</version>
+        <configuration>
+          <signature>
+            <groupId>org.codehaus.mojo.signature</groupId>
+            <artifactId>java18</artifactId>
+            <version>1.0</version>
+          </signature>
+        </configuration>
+        <executions>
+          <execution>
+            <id>reject-apis-newer-than-java-8</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
     <pluginManagement>
       <plugins>
         <plugin>
@@ -125,7 +150,7 @@
 
   <profiles>
     <!--
-      Publishing is deliberately opt-in: it needs the org registration, a key pair and a
+      Publishing is deliberately opt-in: it needs namespace ownership, a key pair and a
       Central account, none of which exist yet. See RELEASE-CHECKLIST.md.
     -->
     <profile>

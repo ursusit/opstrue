@@ -33,15 +33,23 @@ and `Collects.diff` (two identical collections still report `hasDifference() == 
 ## Build
 
 ```bash
-mvn clean install          # 19 contract tests
+mvn clean install          # 19 contract tests; verify also rejects any API newer than Java 8
 bash scripts/gate.sh       # admission gate
-bash scripts/gate.sh --selftest   # proves the gate reports red, not just green
+bash scripts/gate.sh --selftest   # drives every gate check to FAIL, one violation at a time
 ```
+
+`source/target 1.8` only sets the language level, so the build also runs an animal-sniffer check
+against the Java 8 API signature. A class that calls, say, `List.of(...)` compiles on a newer JDK
+and is still rejected before install.
 
 ## Status
 
 Version 0.2.0 is the first cut carved out of LogTrue's old `io.github.logtrue.commons:true-*:0.1.0`
 modules. Those coordinates were never published to Maven Central (`numFound: 0`), so the move
-breaks no external consumer. Development stays local for now; the remote repository, the
-`opstrue` GitHub org registration, and the verbatim Apache-2.0 `LICENSE` file are pending an
-explicit go-ahead.
+breaks no external consumer. The sources live at https://github.com/ursusit/opstrue under the
+verbatim Apache-2.0 `LICENSE`.
+
+**The artifacts are not published yet.** Until they are, a product builds them from a sibling
+checkout of this repository. Publishing is blocked on Maven Central namespace ownership —
+`io.github.opstrue` can only be verified through a GitHub account or organization named `opstrue` —
+plus a signing key and a name clearance; see `RELEASE-CHECKLIST.md`.

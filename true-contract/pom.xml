@@ -11,7 +11,7 @@
   </parent>
 
   <artifactId>true-contract</artifactId>
-  <name>${project.groupId}:${project.artifactId}</name>
+  <name>opstrue true-contract</name>
   <description>Generation-neutral contracts: enum delegation model and REST action exception types.</description>
 
   <dependencies>

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Family substrate admission gate. Run from the project root.
-# Every check is negative-testable; use ./scripts/gate.sh --selftest to prove it reports red.
+# Every check is negative-testable on its own; ./scripts/gate.sh --selftest drives each one to FAIL.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
@@ -43,19 +43,57 @@ check_all() {
 }
 
 if [ "${1:-}" = "--selftest" ]; then
-  canary=true-core/src/main/java/io/github/opstrue/gatecanary
-  mkdir -p "$canary"
-  printf 'package io.github.opstrue.gatecanary;\nimport io.github.logtrue.model.Canary;\nimport javax.servlet.Filter;\npublic class Canary implements Filter {}\n' > "$canary/Canary.java"
-  out=$(check_all 2>&1)
-  rm -rf "$canary"
-  if echo "$out" | grep -q '^FAIL'; then
-    echo "SELFTEST PASS - gate caught the injected violation:"
-    echo "$out" | grep '^FAIL'
-    trap - EXIT
-    exit 0
+  # One violation at a time. A check that stays green on a violation it owns is blind, so every
+  # check below is driven to FAIL by itself before the selftest passes.
+  canary_dir=true-core/src/main/java/io/github/opstrue/gatecanary
+  pom_backup=$(mktemp)
+  trap 'rm -rf "$canary_dir"; cp "$pom_backup" true-core/pom.xml; rm -f "$pom_backup"' EXIT
+  cp true-core/pom.xml "$pom_backup"
+
+  blind=0
+  restore() { rm -rf "$canary_dir"; cp "$pom_backup" true-core/pom.xml; }
+  expect_fail() {  # $1 = start of the FAIL label the injected violation must produce
+    out=$(check_all 2>&1)
+    if echo "$out" | grep -q "^FAIL  $1"; then
+      echo "SELFTEST PASS - '$1' caught its injected violation"
+    else
+      echo "SELFTEST FAIL - '$1' is blind; it accepted its injected violation"
+      echo "$out" | sed 's/^/    /'
+      blind=1
+    fi
+  }
+  case_source() {  # $1 = canary source text, $2.. = labels that must go FAIL
+    mkdir -p "$canary_dir"
+    printf '%s\n' "$1" > "$canary_dir/Canary.java"
+    shift
+    for label in "$@"; do expect_fail "$label"; done
+    restore
+  }
+
+  if check_all 2>&1 | grep -q '^FAIL'; then
+    echo "SELFTEST FAIL - the tree is already red; a clean tree is the precondition"
+    exit 1
   fi
-  echo "SELFTEST FAIL - gate is blind; it accepted an injected violation"
-  exit 1
+
+  case_source '// not in the roster, nothing else wrong with it' \
+    "sources equal ADOPTED roster"
+  case_source 'import io.github.logtrue.model.Canary;' \
+    "zero references to any product package" "no product branding in sources or poms"
+  case_source 'import javax.servlet.Filter;' \
+    "zero servlet-bound classes"
+  case_source 'import org.apache.commons.io.IOUtils;' \
+    "no undeclared third-party import group"
+  case_source '// the word logtrue in a comment is still product branding' \
+    "no product branding in sources or poms"
+  # a product coordinate in a published pom is caught twice on purpose: as branding and as a
+  # pom that would make consumers resolve the product reactor
+  echo '<!-- io.github.logtrue -->' >> true-core/pom.xml
+  expect_fail "poms independent of the product reactor"
+  expect_fail "no product branding in sources or poms"
+  restore
+
+  if [ "$blind" -eq 0 ]; then echo "SELFTEST PASSED"; else echo "SELFTEST FAILED"; fi
+  exit "$blind"
 fi
 
 check_all
