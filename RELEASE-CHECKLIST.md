@@ -24,15 +24,35 @@ explicit decision and, for the irreversible ones, an action by the project owner
 
 ## Blocked on a human decision
 
-1. **Namespace ownership.** `io.github.opstrue` requires Maven Central to verify a GitHub
-   account/org named `opstrue`. Availability was checked on 2026-12-13
-   (`api.github.com/users/opstrue` → 404, `search.maven.org` `g:"io.github.opstrue"` → numFound 0).
-   That proves "not taken then", not "safe to claim". The repository currently lives under a
-   personal account, which cannot verify this namespace.
+1. **Namespace verification.** `io.github.opstrue` requires Maven Central to verify ownership of a
+   GitHub organization named `opstrue`. The organization exists (checked on 2027-01-01:
+   `api.github.com/orgs/opstrue` answers 200; on 2026-12-13 it did not exist and
+   `search.maven.org` `g:"io.github.opstrue"` returned 0 artifacts). Still open: the repository
+   lives under a personal account, and no Central Portal account or namespace verification exists
+   yet. Decide whether to transfer the repository to the organization, then verify the namespace.
 2. **Clearance.** Trademark, domain and app-store name search has **not** been done for
    `opstrue` or `AlarmTrue`. Required before any public announcement.
 3. **Signing key.** The `release` profile runs `maven-gpg-plugin`; it requires a key pair and a
    Central Portal token that do not exist on this machine.
+
+## Publishing to Maven Central (first release)
+
+1. **POM metadata complete:** `name`, `description`, `url`, `licenses`, `developers` and `scm` on
+   every published artifact. `developers` carries the open-source identity only.
+2. **Sources and javadoc jars** come from the `release` profile (`maven-source-plugin`,
+   `maven-javadoc-plugin`; on JDK 8 set `<doclint>none</doclint>` if javadoc lint fails).
+3. **GPG:** generate a key pair, publish the public key to a keyserver, keep `maven-gpg-plugin`
+   bound to `sign`. The passphrase is supplied at release time and never written to the repository.
+4. **Central Portal:** create the account, verify the `io.github.opstrue` namespace, generate a
+   user token, and add a `<server>` entry to `settings.xml` whose credentials come from the
+   environment, not from a file in the repository.
+5. **Publishing plugin:** `central-publishing-maven-plugin` with `<extensions>true</extensions>`.
+   Check its current version before the first use; the 0.6.0 noted in 2026-11 may be outdated.
+6. **Deploy:** `mvn -Prelease clean deploy`. The artifacts land in the *staged* state; press
+   Publish in the Portal, after which they resolve everywhere within about half an hour. Later
+   versions under the same namespace deploy without the verification step.
+7. **An internal repository** (Nexus OSS or similar) is optional and only worth setting up when a
+   second developer machine needs the artifacts before they are on Maven Central.
 
 ## Before the first `mvn -Prelease deploy`
 
