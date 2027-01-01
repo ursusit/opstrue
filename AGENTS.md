@@ -31,8 +31,3 @@ mvn -Prelease clean install  # sources and javadoc jars; GPG signing once a key 
 
 One change per commit, `type(scope): summary`, English imperative, with the repository-level
 `noreply` identity.
-
-## Internal documents
-
-The ecosystem-level blueprint, plan, issue register, benchmark and red lines live in the private
-TrueDocs repository, checked out as the sibling directory `../TrueDocs`.
